@@ -1,5 +1,6 @@
 package rest;
 
+import dao.DossierDao;
 import dao.PrescriptionDao;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;

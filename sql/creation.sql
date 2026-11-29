@@ -57,8 +57,14 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     role VARCHAR(20) NOT NULL,
     patient_id VARCHAR(10),
     medecin_id VARCHAR(10),
+    pharmacie_id VARCHAR(10),
+    laboratoire_id VARCHAR(10),
+    centre_id VARCHAR(10),
     FOREIGN KEY (patient_id) REFERENCES patient(id),
-    FOREIGN KEY (medecin_id) REFERENCES medecin(id)
+    FOREIGN KEY (medecin_id) REFERENCES medecin(id),
+    FOREIGN KEY (pharmacie_id) REFERENCES pharmacie(id),
+    FOREIGN KEY (laboratoire_id) REFERENCES laboratoire(id),
+    FOREIGN KEY (centre_id) REFERENCES centre_radiologie(id)
     );
 
 CREATE TABLE IF NOT EXISTS consultation (

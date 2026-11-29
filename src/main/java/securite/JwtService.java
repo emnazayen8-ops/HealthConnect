@@ -46,6 +46,12 @@ public class JwtService {
         if (u.pharmacieId() != null) {
             contenu.put("pharmacieId", u.pharmacieId());
         }
+        if (u.laboratoireId() != null) {
+            contenu.put("laboratoireId", u.laboratoireId());
+        }
+        if (u.centreId() != null) {
+            contenu.put("centreId", u.centreId());
+        }
         contenu.put("exp", Instant.now().getEpochSecond() + DUREE_SECONDES);
 
         String partie1 = encoder(MAPPER.writeValueAsBytes(entete));

@@ -1,5 +1,9 @@
 package orchestration;
 
+import dao.NotificationDao;
+import dao.ResultatsDao;
+import integration.ClientsSoap;
+import integration.Middleware;
 import soap.ICliniqueService;
 import validation.XmlValidator;
 import xpath.XPathService;
