@@ -1,32 +1,86 @@
 package app;
 
+import dao.Destinataire;
 import dao.NotificationDao;
+import dao.Utilisateur;
+import dao.UtilisateurDao;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public class NotificationsMain {
 
+    private static int reussis = 0;
+    private static int total = 0;
+
     public static void main(String[] args) throws Exception {
-        String type = "MEDECIN";
-        String id = "MED002";
+        List<Utilisateur> utilisateurs = UtilisateurDao.tous();
+        List<Destinataire> destinataires = new ArrayList<>();
 
-        List<Map<String, Object>> avant = NotificationDao.lister(type, id, true);
-        System.out.println("Notifications non lues de " + id + " : " + avant.size());
+        System.out.println("=== Preparation : une notification de test pour chaque compte ===");
+        for (Utilisateur u : utilisateurs) {
+            Destinataire d = Destinataire.de(u);
 
-        if (avant.isEmpty()) {
-            System.out.println("Rien a marquer.");
-            return;
+            if (d == null || d.id() == null) {
+                System.out.println("(pas de notifications pour " + u.login() + ", role " + u.role() + ")");
+                continue;
+            }
+            NotificationDao.creer(d.type(), d.id(), "test", "Notification de test pour " + u.login());
+            destinataires.add(d);
+            System.out.println("Notification creee pour " + u.login() + " -> " + d.type() + " " + d.id());
         }
 
-        int premiere = ((Number) avant.get(0).get("id")).intValue();
+        System.out.println();
+        System.out.println("=== Verifications pour chaque compte ===");
+        for (Utilisateur u : utilisateurs) {
+            Destinataire d = Destinataire.de(u);
+            if (d == null || d.id() == null) {
+                continue;
+            }
 
-        boolean intrus = NotificationDao.marquerLue(premiere, "MEDECIN", "MED001");
-        System.out.println("MED001 essaie de marquer la notification " + premiere + " : " + intrus);
+            List<Map<String, Object>> avant = NotificationDao.lister(d.type(), d.id(), true);
+            verifier(u.login() + " : a au moins une notification non lue", !avant.isEmpty());
+            if (avant.isEmpty()) {
+                continue;
+            }
 
-        boolean ok = NotificationDao.marquerLue(premiere, type, id);
-        System.out.println(id + " marque la notification " + premiere + " comme lue : " + ok);
+            int id = ((Number) avant.get(0).get("id")).intValue();
 
-        System.out.println("Non lues apres : " + NotificationDao.lister(type, id, true).size());
+            Destinataire autre = autreQue(d, destinataires);
+            if (autre != null) {
+                boolean refuse = !NotificationDao.marquerLue(id, autre.type(), autre.id());
+                verifier(u.login() + " : " + autre.type() + " " + autre.id()
+                        + " ne peut PAS la marquer lue", refuse);
+            }
+
+            boolean marquee = NotificationDao.marquerLue(id, d.type(), d.id());
+            verifier(u.login() + " : le destinataire la marque lue", marquee);
+
+            int apres = NotificationDao.lister(d.type(), d.id(), true).size();
+            verifier(u.login() + " : le compteur passe de " + avant.size() + " a " + apres,
+                    apres == avant.size() - 1);
+        }
+
+        System.out.println();
+        System.out.println("Resultat : " + reussis + " verification(s) reussie(s) sur " + total);
+        System.out.println("Pour nettoyer : DELETE FROM notification WHERE type = 'test';");
+    }
+
+    private static Destinataire autreQue(Destinataire d, List<Destinataire> liste) {
+        for (Destinataire x : liste) {
+            if (!x.equals(d)) {
+                return x;
+            }
+        }
+        return null;
+    }
+
+    private static void verifier(String intitule, boolean condition) {
+        total++;
+        if (condition) {
+            reussis++;
+        }
+        System.out.println((condition ? "  OK     " : "  ECHEC  ") + intitule);
     }
 }

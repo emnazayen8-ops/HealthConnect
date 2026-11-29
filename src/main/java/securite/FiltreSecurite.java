@@ -52,12 +52,21 @@ public class FiltreSecurite implements ContainerRequestFilter {
 
         if (!permis) {
             ctx.abortWith(Reponses.erreur(403, "Acces interdit pour le role " + role));
+            return;
         }
+
+        ctx.setProperty("claims", claims);
     }
 
     private boolean autorise(String role, String methode, String[] s,
                              Map<String, Object> claims, ContainerRequestContext ctx) {
         String ressource = s[0];
+        if (ressource.equals("notifications")) {
+            boolean roleAvecNotifications = role.equals("PATIENT") || role.equals("MEDECIN")
+                    || role.equals("PHARMACIEN") || role.equals("LABORANTIN")
+                    || role.equals("RADIOLOGUE");
+            return roleAvecNotifications && (methode.equals("GET") || methode.equals("PUT"));
+        }
 
         switch (role) {
             case "PATIENT":

@@ -59,6 +59,23 @@ public class NotificationDao {
         return liste;
     }
 
+    public static int compterNonLues(String destinataireType, String destinataireId)
+            throws SQLException {
+
+        String sql = "SELECT COUNT(*) FROM notification "
+                + "WHERE destinataire_type = ? AND destinataire_id = ? AND lue = FALSE";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, destinataireType);
+            ps.setString(2, destinataireId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     public static boolean marquerLue(int id, String destinataireType, String destinataireId)
             throws SQLException {
 
@@ -71,6 +88,20 @@ public class NotificationDao {
             ps.setString(2, destinataireType);
             ps.setString(3, destinataireId);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    public static int marquerToutesLues(String destinataireType, String destinataireId)
+            throws SQLException {
+
+        String sql = "UPDATE notification SET lue = TRUE "
+                + "WHERE destinataire_type = ? AND destinataire_id = ? AND lue = FALSE";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, destinataireType);
+            ps.setString(2, destinataireId);
+            return ps.executeUpdate();
         }
     }
 }

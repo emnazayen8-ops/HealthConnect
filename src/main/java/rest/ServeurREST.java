@@ -20,7 +20,9 @@ public class ServeurREST {
                 .register(PatientResource.class)
                 .register(PrescriptionResource.class)
                 .register(ErreurMapper.class)
+                .register(NotificationResource.class)
                 .register(JacksonFeature.class);
+
 
         HttpServer serveur = GrizzlyHttpServerFactory.createHttpServer(URI.create(base), config);
 

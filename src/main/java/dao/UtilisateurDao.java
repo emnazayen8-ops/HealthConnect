@@ -6,6 +6,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UtilisateurDao {
 
@@ -52,5 +55,25 @@ public class UtilisateurDao {
             ps.setString(8, centreId);
             ps.executeUpdate();
         }
+    }
+    public static List<Utilisateur> tous() throws SQLException {
+        String sql = "SELECT id, login, mot_de_passe, role, patient_id, medecin_id, "
+                + "pharmacie_id, laboratoire_id, centre_id FROM utilisateur ORDER BY id";
+
+        List<Utilisateur> liste = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+
+            while (rs.next()) {
+                liste.add(new Utilisateur(rs.getInt("id"), rs.getString("login"),
+                        rs.getString("mot_de_passe"), rs.getString("role"),
+                        rs.getString("patient_id"), rs.getString("medecin_id"),
+                        rs.getString("pharmacie_id"), rs.getString("laboratoire_id"),
+                        rs.getString("centre_id")));
+            }
+        }
+        return liste;
     }
 }
