@@ -82,8 +82,9 @@ public class DossierDao {
     public static List<Map<String, Object>> prescriptionsPourPharmacie(String pharmacieId)
             throws SQLException {
         String sql = "SELECT id, patient_id AS patientId, date_prescription AS datePrescription, "
-                + "medicaments, statut FROM prescription "
-                + "WHERE pharmacie_id = ? AND medicaments IS NOT NULL ORDER BY id";
+                + "medicaments, statut, pharmacie_id AS pharmacieId FROM prescription "
+                + "WHERE medicaments IS NOT NULL AND (pharmacie_id = ? "
+                + "OR (pharmacie_id IS NULL AND statut IN ('creee', 'envoyee'))) ORDER BY id";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -113,7 +114,7 @@ public class DossierDao {
         }
     }
 
-    private static List<Map<String, Object>> lignes(ResultSet rs) throws SQLException {
+     static List<Map<String, Object>> lignes(ResultSet rs) throws SQLException {
         ResultSetMetaData meta = rs.getMetaData();
         int colonnes = meta.getColumnCount();
         List<Map<String, Object>> liste = new ArrayList<>();
@@ -132,5 +133,76 @@ public class DossierDao {
             liste.add(ligne);
         }
         return liste;
+    }
+    public static List<Map<String, Object>> radiologiesDuPatient(String patientId)
+            throws SQLException {
+        String sql = "SELECT r.id, r.prescription_id AS prescriptionId, c.nom AS centre, "
+                + "r.type_examen AS typeExamen, r.region_examinee AS regionExaminee, "
+                + "r.date_examen AS dateExamen, r.description, r.conclusion, r.radiologue, r.statut "
+                + "FROM radiologie r JOIN centre_radiologie c ON c.id = r.centre_id "
+                + "WHERE r.patient_id = ? ORDER BY r.id";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, patientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return lignes(rs);
+            }
+        }
+    }
+
+    public static List<Map<String, Object>> prescriptionsDuPatient(String patientId)
+            throws SQLException {
+        String sql = "SELECT p.id, CONCAT('Dr ', m.prenom, ' ', m.nom) AS medecin, "
+                + "p.date_prescription AS datePrescription, "
+                + "p.analyses_demandees AS analysesDemandees, "
+                + "p.examens_demandes AS examensDemandes, p.medicaments, "
+                + "ph.nom AS pharmacie, p.statut "
+                + "FROM prescription p JOIN medecin m ON m.id = p.medecin_id "
+                + "LEFT JOIN pharmacie ph ON ph.id = p.pharmacie_id "
+                + "WHERE p.patient_id = ? ORDER BY p.id";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, patientId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return lignes(rs);
+            }
+        }
+    }
+
+    public static String nomAffiche(String role, String reference) throws SQLException {
+        if (role == null || reference == null) {
+            return null;
+        }
+
+        String sql;
+        switch (role) {
+            case "PATIENT":
+                sql = "SELECT CONCAT(prenom, ' ', nom) FROM patient WHERE id = ?";
+                break;
+            case "MEDECIN":
+                sql = "SELECT CONCAT('Dr ', prenom, ' ', nom) FROM medecin WHERE id = ?";
+                break;
+            case "PHARMACIEN":
+                sql = "SELECT nom FROM pharmacie WHERE id = ?";
+                break;
+            case "LABORANTIN":
+                sql = "SELECT nom FROM laboratoire WHERE id = ?";
+                break;
+            case "RADIOLOGUE":
+                sql = "SELECT nom FROM centre_radiologie WHERE id = ?";
+                break;
+            default:
+                return null;
+        }
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, reference);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
     }
 }

@@ -7,6 +7,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class ConsultationDao {
 
@@ -50,6 +52,24 @@ public class ConsultationDao {
             ps.setString(1, diagnostic);
             ps.setString(2, consultationId);
             return ps.executeUpdate() > 0;
+        }
+    }
+    public static Map<String, String> trouver(String id) throws SQLException {
+        String sql = "SELECT patient_id, medecin_id FROM consultation WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                Map<String, String> consultation = new LinkedHashMap<>();
+                consultation.put("patientId", rs.getString("patient_id"));
+                consultation.put("medecinId", rs.getString("medecin_id"));
+                return consultation;
+            }
         }
     }
 }

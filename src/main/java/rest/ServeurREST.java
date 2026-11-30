@@ -16,11 +16,16 @@ public class ServeurREST {
         ResourceConfig config = new ResourceConfig()
                 .register(FiltreSecurite.class)
                 .register(AuthResource.class)
-                .register(JournalResource.class)
+                .register(MoiResource.class)
                 .register(PatientResource.class)
+                .register(ConsultationResource.class)
                 .register(PrescriptionResource.class)
-                .register(ErreurMapper.class)
+                .register(LaboratoireResource.class)
+                .register(RadiologieResource.class)
                 .register(NotificationResource.class)
+                .register(JournalResource.class)
+                .register(StatistiquesResource.class)
+                .register(ErreurMapper.class)
                 .register(JacksonFeature.class);
 
 

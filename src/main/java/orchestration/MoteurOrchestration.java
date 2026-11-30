@@ -77,7 +77,10 @@ public class MoteurOrchestration {
 
     // ===== PHASE 2 : Validation, Archivage, Notification =====
     public String traiterResultats(Parcours p) throws Exception {
-        String id = p.prescriptionId();
+        return traiterResultats(p, true);
+    }
+
+    public String traiterResultats(Parcours p, boolean alerterCritiques) throws Exception {        String id = p.prescriptionId();
         log("RESULTATS", "controle de la prescription " + id);
 
         String analyses = ClientsSoap.laboratoire().obtenirResultatAnalyse(id);
@@ -119,8 +122,7 @@ public class MoteurOrchestration {
         archiver(id);
 
         // Etape 6 : Notification
-        if (critiques > 0) {
-            NotificationDao.creer("MEDECIN", p.medecinId(), "resultat_critique",
+        if (critiques > 0 && alerterCritiques) {            NotificationDao.creer("MEDECIN", p.medecinId(), "resultat_critique",
                     "ALERTE : resultat critique pour le patient " + p.patientId()
                             + " (prescription " + id + ")");
             NotificationDao.creer("PATIENT", p.patientId(), "resultat_critique",
