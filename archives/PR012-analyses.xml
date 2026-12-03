@@ -1,0 +1,26 @@
+<analyses>
+    <analyse id="A024">
+        <patientId>P012</patientId>
+        <prescriptionId>PR012</prescriptionId>
+        <laboratoire>Laboratoire Al Shifa</laboratoire>
+        <nomTest>Glycemie a jeun</nomTest>
+        <dateAnalyse>2026-12-02</dateAnalyse>
+        <valeur>3.20</valeur>
+        <unite>g/L</unite>
+        <valeurNormale>0.7 - 1.1</valeurNormale>
+        <critique>true</critique>
+        <statut>archivee</statut>
+    </analyse>
+    <analyse id="A025">
+        <patientId>P012</patientId>
+        <prescriptionId>PR012</prescriptionId>
+        <laboratoire>Laboratoire Al Shifa</laboratoire>
+        <nomTest>HbA1c</nomTest>
+        <dateAnalyse>2026-12-02</dateAnalyse>
+        <valeur>9.80</valeur>
+        <unite>%</unite>
+        <valeurNormale>4 - 6</valeurNormale>
+        <critique>true</critique>
+        <statut>archivee</statut>
+    </analyse>
+</analyses>

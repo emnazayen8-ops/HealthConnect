@@ -1,0 +1,14 @@
+<comptesRendus>
+    <compteRendu id="R012">
+        <patientId>P010</patientId>
+        <prescriptionId>PR010</prescriptionId>
+        <centre>Centre Imagerie Sfax</centre>
+        <typeExamen>Radio</typeExamen>
+        <regionExaminee>thorax</regionExaminee>
+        <dateExamen>2026-11-30</dateExamen>
+        <description>Pas d'anomalie visible</description>
+        <conclusion>Examen normal</conclusion>
+        <radiologue>Dr Leila Mansour</radiologue>
+        <statut>archivee</statut>
+    </compteRendu>
+</comptesRendus>
